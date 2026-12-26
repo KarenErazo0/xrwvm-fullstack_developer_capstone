@@ -1,4 +1,6 @@
 # Uncomment the required imports before adding the code
+
+from .restapis import get_request, analyze_review_sentiments, post_review
 from .models import CarMake, CarModel
 from .populate import initiate
 from django.contrib.auth.models import User
@@ -29,6 +31,8 @@ def logout_request(request):
     return JsonResponse({"userName": ""})
 
 # Create a `login_request` view to handle sign in request
+
+
 @csrf_exempt
 def login_user(request):
     # Get username and password from request.POST dictionary
@@ -44,6 +48,7 @@ def login_user(request):
         data = {"userName": username, "status": "Authenticated"}
     return JsonResponse(data)
 
+
 @csrf_exempt
 def registration(request):
     data = json.loads(request.body)
@@ -57,12 +62,41 @@ def registration(request):
     login(request, user)
     return JsonResponse({"userName": username, "status": "Authenticated"})
 
+
 def get_cars(request):
     if CarMake.objects.count() == 0:
         initiate()
     cars = [{"CarModel": c.name, "CarMake": c.car_make.name}
             for c in CarModel.objects.select_related('car_make')]
     return JsonResponse({"CarModels": cars})
+
+
+def get_dealerships(request, state="All"):
+    endpoint = "/fetchDealers"
+    if state != "All":
+        endpoint += "/" + state
+    return JsonResponse({"status": 200, "dealers": get_request(endpoint)})
+
+
+def get_dealer_details(request, dealer_id):
+    dealer = get_request("/fetchDealer/" + str(dealer_id))
+    return JsonResponse({"status": 200, "dealer": dealer})
+
+
+def get_dealer_reviews(request, dealer_id):
+    reviews = get_request("/fetchReviews/dealer/" + str(dealer_id))
+    for review in reviews:
+        result = analyze_review_sentiments(review['review'])
+        review['sentiment'] = result['sentiment']
+    return JsonResponse({"status": 200, "reviews": reviews})
+
+
+@csrf_exempt
+def add_review(request):
+    if request.user.is_anonymous:
+        return JsonResponse({"status": 403, "message": "Unauthorized"})
+    post_review(json.loads(request.body))
+    return JsonResponse({"status": 200})
 
 
 # Create a `logout_request` view to handle sign out request

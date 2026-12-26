@@ -9,4 +9,9 @@ urlpatterns = [
     path(route='logout', view=views.logout_request, name='logout'),
     path(route='register', view=views.registration, name='register'),
     path(route='get_cars', view=views.get_cars, name='get_cars'),
+    path('get_dealers', views.get_dealerships),
+    path('get_dealers/<str:state>', views.get_dealerships),
+    path('dealer/<int:dealer_id>', views.get_dealer_details),
+    path('reviews/dealer/<int:dealer_id>', views.get_dealer_reviews),
+    path('add_review', views.add_review),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,5 +1,6 @@
 # Uncomment the required imports before adding the code
-
+from .models import CarMake, CarModel
+from .populate import initiate
 from django.contrib.auth.models import User
 # from django.shortcuts import render
 # from django.http import HttpResponseRedirect, HttpResponse
@@ -55,6 +56,14 @@ def registration(request):
         email=data['email'])
     login(request, user)
     return JsonResponse({"userName": username, "status": "Authenticated"})
+
+def get_cars(request):
+    if CarMake.objects.count() == 0:
+        initiate()
+    cars = [{"CarModel": c.name, "CarMake": c.car_make.name}
+            for c in CarModel.objects.select_related('car_make')]
+    return JsonResponse({"CarModels": cars})
+
 
 # Create a `logout_request` view to handle sign out request
 # def logout_request(request):
